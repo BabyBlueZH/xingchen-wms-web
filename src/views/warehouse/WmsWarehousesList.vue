@@ -43,9 +43,10 @@
   import { useListPage } from '/@/hooks/system/useListPage'
   import WmsWarehousesModal from './components/WmsWarehousesModal.vue'
   import {columns, searchFormSchema, superQuerySchema} from './WmsWarehouses.data';
-  import {list, deleteOne, batchDelete, getImportUrl,getExportUrl} from './WmsWarehouses.api';
   import { downloadFile } from '/@/utils/common/renderUtils';
   import { useUserStore } from '/@/store/modules/user';
+  import {list, deleteOne, batchDelete, getImportUrl, getExportUrl, enableWarehouse, disableWarehouse} from './WmsWarehouses.api';
+  
   const queryParam = reactive<any>({});
   const checkedKeys = ref<Array<string | number>>([]);
   const userStore = useUserStore();
@@ -69,7 +70,7 @@
               ],
             },
            actionColumn: {
-               width: 120,
+               width: 180,
                fixed:'right'
             },
             beforeFetch: (params) => {
@@ -136,6 +137,21 @@
   async function handleDelete(record) {
      await deleteOne({id: record.id}, handleSuccess);
    }
+
+  /**
+  * 启用事件
+  */
+  async function handleEnable(record) {
+    await enableWarehouse({ id: record.id }, handleSuccess);
+  }
+
+  /**
+   * 禁用事件
+   */
+  async function handleDisable(record) {
+    await disableWarehouse({ id: record.id }, handleSuccess);
+  }
+
    /**
     * 批量删除事件
     */
@@ -156,8 +172,22 @@
          {
            label: '编辑',
            onClick: handleEdit.bind(null, record),
-           auth: 'warehouse:wms_warehouses:edit'
-         }
+           auth: 'warehouse:wms_warehouses:edit',
+          ifShow: () => record.status !== 'ACTIVE', 
+          // 已启用的仓库隐藏编辑按钮
+         },
+         
+         {
+           label: '启用',
+           onClick: handleEnable.bind(null, record),
+           ifShow: () => record.status === 'CREATED' || record.status === 'INACTIVE',
+         },
+         
+         {
+           label: '禁用',
+           onClick: handleDisable.bind(null, record),
+           ifShow: () => record.status === 'ACTIVE',
+         },
        ]
    }
      /**
