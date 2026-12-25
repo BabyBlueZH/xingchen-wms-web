@@ -69,7 +69,7 @@ export const formSchema: FormSchema[] = [
     field: 'status',
     component: 'JDictSelectTag',
     componentProps:{
-        dictCode:"dict_item_status"
+        dictCode:"wms_status"
      },
     dynamicRules: ({model,schema}) => {
           return [
@@ -91,7 +91,7 @@ export const superQuerySchema = {
   warehouseCode: {title: '仓库代码',order: 0,view: 'text', type: 'string',},
   warehouseName: {title: '仓库名称',order: 1,view: 'text', type: 'string',},
   warehouseAttr: {title: '仓库属性',order: 2,view: 'list', type: 'string',dictCode: 'warehouse_attr',},
-  status: {title: '状态: 创建,启动,禁用',order: 3,view: 'list', type: 'string',dictCode: 'dict_item_status',},
+  status: {title: '状态: 创建,启动,禁用',order: 3,view: 'list', type: 'string',dictCode: 'wms_status',},
 };
 
 /**

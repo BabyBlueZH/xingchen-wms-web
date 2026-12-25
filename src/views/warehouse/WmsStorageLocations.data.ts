@@ -3,6 +3,9 @@ import {FormSchema} from '/@/components/Table';
 import { rules} from '/@/utils/helper/validator';
 import { render } from '/@/utils/common/renderUtils';
 import { getWeekMonthQuarterYear } from '/@/utils';
+import { list as warehouseList } from './WmsWarehouses.api';       // 拉取仓库下拉选项
+import { list as storageZones } from './WmsStorageZones.api';      // 根据选中仓库动态拉取库区选项
+
 //列表数据
 export const columns: BasicColumn[] = [
    {
@@ -28,12 +31,12 @@ export const columns: BasicColumn[] = [
    {
     title: '所属仓库',
     align:"center",
-    dataIndex: 'warehouseId'
+    dataIndex: 'warehouseName' // 显示中文仓库名
    },
    {
     title: '所属库区',
     align:"center",
-    dataIndex: 'zoneId'
+    dataIndex: 'zoneName' // 显示中文库区名
    },
    {
     title: '巷道',
@@ -122,10 +125,10 @@ export const formSchema: FormSchema[] = [
   {
     label: '状态',
     field: 'status',
-    defaultValue: "1",
+    defaultValue: "CREATED", // 默认“创建”状态，与 wms_status 字典一致
     component: 'JDictSelectTag',
     componentProps:{
-        dictCode:"dict_item_status"
+        dictCode:"wms_status"
      },
     dynamicRules: ({model,schema}) => {
           return [
@@ -136,20 +139,52 @@ export const formSchema: FormSchema[] = [
   {
     label: '所属仓库',
     field: 'warehouseId',
-    component: 'Input',
+    component: 'ApiSelect',
+    // 这里写成函数形式，才能拿到 formActionType（用于动态修改其他表单项）
+    componentProps: ({ formActionType }) => {
+      return {
+        api: warehouseList,
+        params: { pageSize: 100 },
+        resultField: 'records',
+        labelField: 'warehouseName',
+        valueField: 'id',
+        // 二级联动核心：切换仓库时，清空旧库区并重新拉取该仓库下的库区
+        onChange: async (e) => {
+          const { setFieldsValue, updateSchema } = formActionType;
+          setFieldsValue({ zoneId: undefined }); // 先清空之前选的库区，防止串仓库
+          if (!e) {
+            updateSchema({ field: 'zoneId', componentProps: { options: [] } });
+            return;
+          }
+          const res = await storageZones({ warehouseId: e, pageSize: 100 });
+          const options = (res?.records || []).map((item) => ({
+            label: item.zoneName, // 下拉显示中文库区名
+            value: item.id,       // 实际提交库区ID
+          }));
+          updateSchema({
+            field: 'zoneId',
+            componentProps: { options }, // 把新库区列表塞进“所属库区”下拉框
+          });
+        },
+      };
+    },
     dynamicRules: ({model,schema}) => {
           return [
-                 { required: true, message: '请输入所属仓库!'},
+                 { required: true, message: '请选择所属仓库!'},
           ];
      },
   },
   {
     label: '所属库区',
     field: 'zoneId',
-    component: 'Input',
+    component: 'Select', // 普通下拉框，选项由上面“所属仓库”选完后动态填充
+    componentProps: {
+      options: [],
+      placeholder: '请先选择所属仓库',
+    },
     dynamicRules: ({model,schema}) => {
           return [
-                 { required: true, message: '请输入所属库区!'},
+                 { required: true, message: '请选择所属库区!'},
           ];
      },
   },
@@ -220,7 +255,7 @@ export const superQuerySchema = {
   locationCode: {title: '库位编码',order: 0,view: 'text', type: 'string',},
   locationCategory: {title: '储位类别',order: 1,view: 'text', type: 'string',},
   locationType: {title: '库位类型',order: 2,view: 'list', type: 'string',dictCode: 'location_type',},
-  status: {title: '状态',order: 3,view: 'list', type: 'string',dictCode: 'dict_item_status',},
+  status: {title: '状态',order: 3,view: 'list', type: 'string',dictCode: 'wms_status',},
   warehouseId: {title: '所属仓库',order: 4,view: 'link_table', type: 'string',},
   zoneId: {title: '所属库区',order: 5,view: 'link_table', type: 'string',},
   locationAisle: {title: '巷道',order: 6,view: 'text', type: 'string',},

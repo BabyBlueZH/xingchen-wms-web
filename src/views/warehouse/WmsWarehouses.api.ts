@@ -11,6 +11,8 @@ enum Api {
   deleteBatch = '/warehouse/wmsWarehouses/deleteBatch',
   importExcel = '/warehouse/wmsWarehouses/importExcel',
   exportXls = '/warehouse/wmsWarehouses/exportXls',
+  enable = '/warehouse/wmsWarehouses/enable',
+  disable = '/warehouse/wmsWarehouses/disable',
 }
 /**
  * 导出api
@@ -62,3 +64,40 @@ export const saveOrUpdate = (params, isUpdate) => {
   let url = isUpdate ? Api.edit : Api.save;
   return defHttp.post({url: url, params});
 }
+
+//新增导出函数
+/**
+ * 启用仓库
+ */
+export const enableWarehouse = (params, handleSuccess) => {
+  createConfirm({
+    iconType: 'warning',
+    title: '确认启用',
+    content: '是否确认启用该仓库？',
+    okText: '确认',
+    cancelText: '取消',
+    onOk: () => {
+      return defHttp.put({ url: Api.enable, params }, { joinParamsToUrl: true }).then(() => {
+        handleSuccess();
+      });
+    },
+  });
+};
+
+/**
+ * 禁用仓库
+ */
+export const disableWarehouse = (params, handleSuccess) => {
+  createConfirm({
+    iconType: 'warning',
+    title: '确认禁用',
+    content: '是否确认禁用该仓库？',
+    okText: '确认',
+    cancelText: '取消',
+    onOk: () => {
+      return defHttp.put({ url: Api.disable, params }, { joinParamsToUrl: true }).then(() => {
+        handleSuccess();
+      });
+    },
+  });
+};
