@@ -211,7 +211,7 @@ export const formSchema: FormSchema[] = [
     },
     dynamicRules: ({model,schema}) => {
       return [
-        { required: true, message: '请输入货主!'},
+        { required: true, message: '请选择仓库!'},
       ];
     },
   },
@@ -223,6 +223,11 @@ export const formSchema: FormSchema[] = [
        showTime:true,
        valueFormat: 'YYYY-MM-DD HH:mm:ss'
      },
+    dynamicRules: () => {
+      return [
+        { required: true, message: '请选择预计到货时间!' },
+      ];
+    },
   },
   {
     label: '状态',
@@ -298,7 +303,7 @@ export const formAddSchema: FormSchema[] = [
     },
     dynamicRules: ({model,schema}) => {
       return [
-        { required: true, message: '请输入货主!'},
+        { required: true, message: '请选择仓库!'},
       ];
     },
   },
@@ -310,6 +315,11 @@ export const formAddSchema: FormSchema[] = [
        showTime:true,
        valueFormat: 'YYYY-MM-DD HH:mm:ss'
      },
+    dynamicRules: () => {
+      return [
+        { required: true, message: '请选择预计到货时间!' },
+      ];
+    },
   },
   {
     label: '状态',

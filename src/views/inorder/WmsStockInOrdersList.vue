@@ -272,7 +272,7 @@
     */
   async function handleDelete(record) {
      //初始状态、审核失败状态可以删除
-     if(record.status != "INITIAL" && record.taskStatus !="REJECTED"){
+     if(record.status != "INITIAL" && record.status !="REJECTED"){
        createMessage.warn('初始状态或审核失败状态可以删除')
        return;
      }
@@ -298,11 +298,18 @@
          {
            label: '编辑',
            onClick: handleEdit.bind(null, record),
-           auth: 'inorder:wms_stock_in_orders:edit'
+           auth: 'inorder:wms_stock_in_orders:edit',
+           ifShow: () => record.status === 'INITIAL' || record.status === 'REJECTED',
          },
          {
            label: '提交审核',
            onClick: handleSubmitAudit.bind(null, record),
+           ifShow: () => record.status === 'INITIAL' || record.status === 'REJECTED',
+         },
+         {
+           label: '审核',
+           onClick: handleAudit.bind(null, record),
+           ifShow: () => record.status === 'SUBMITTED',
          },
        ]
    }
@@ -323,10 +330,8 @@
           confirm: handleDelete.bind(null, record),
           placement: 'topLeft'
         },
-        auth: 'inorder:wms_stock_in_orders:delete'
-      },{
-        label: '审核',
-        onClick: handleAudit.bind(null, record),
+        auth: 'inorder:wms_stock_in_orders:delete',
+        ifShow: () => record.status === 'INITIAL' || record.status === 'REJECTED',
       }
     ]
   }
